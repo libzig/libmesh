@@ -11,6 +11,7 @@ pub const MeshError = error{
     AccessDenied,
     BufferTooSmall,
     Duplicate,
+    RateLimited,
 };
 
 test "MeshError set is usable in error unions" {

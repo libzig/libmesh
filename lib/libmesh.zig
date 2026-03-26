@@ -18,6 +18,7 @@ pub const common = struct {
     pub const time = @import("common/time.zig");
     pub const version = @import("common/version.zig");
     pub const caps = @import("common/caps.zig");
+    pub const rate_limit = @import("common/rate_limit.zig");
 };
 
 pub const peer = struct {
