@@ -5,9 +5,11 @@ const mesh_time = @import("../common/time.zig");
 const protocol = @import("protocol.zig");
 const Store = @import("store.zig").InMemoryStore;
 const peer_record = @import("../peer/peer_record.zig");
+const RateLimiter = @import("../common/rate_limit.zig").RateLimiter;
 
 pub const Server = struct {
     store: *Store,
+    publish_limiter: ?*RateLimiter(32) = null,
 
     pub fn handle(self: Server, allocator: std.mem.Allocator, raw_message: []const u8) MeshError![]u8 {
         const msg = try protocol.decode(raw_message);
@@ -16,6 +18,9 @@ pub const Server = struct {
         return switch (msg.kind) {
             .publish => blk: {
                 if (msg.payload.len == 0) return MeshError.InvalidPeerRecord;
+                if (self.publish_limiter) |limiter| {
+                    try limiter.check(node_id.toBytes(), mesh_time.nowMs());
+                }
                 var parsed = try peer_record.parseWirePayload(allocator, msg.payload);
                 defer parsed.deinit();
                 if (!std.mem.eql(u8, msg.node_hex, &parsed.record.node_id.toHex())) return MeshError.InvalidPeerRecord;
@@ -49,6 +54,9 @@ pub const Server = struct {
             },
             .refresh => blk: {
                 if (msg.payload.len == 0) return MeshError.InvalidPeerRecord;
+                if (self.publish_limiter) |limiter| {
+                    try limiter.check(node_id.toBytes(), mesh_time.nowMs());
+                }
                 var parsed = try peer_record.parseWirePayload(allocator, msg.payload);
                 defer parsed.deinit();
                 if (!std.mem.eql(u8, msg.node_hex, &parsed.record.node_id.toHex())) return MeshError.InvalidPeerRecord;
@@ -100,7 +108,7 @@ fn parseNodeIdHex(hex: []const u8) ?libself.NodeId {
 test "discovery server handles lookup and returns response payload" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
-    const server = Server{ .store = &store };
+    var server = Server{ .store = &store };
 
     const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd2} ** 32);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -132,7 +140,7 @@ test "discovery server handles lookup and returns response payload" {
 test "discovery server handles withdraw request" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
-    const server = Server{ .store = &store };
+    var server = Server{ .store = &store };
 
     const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd3} ** 32);
     const node_id = libself.NodeId.fromPublicKey(kp.public_key);
@@ -149,7 +157,7 @@ test "discovery server handles withdraw request" {
 test "discovery server handles publish and refresh through signed wire payloads" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
-    const server = Server{ .store = &store };
+    var server = Server{ .store = &store };
 
     const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd6} ** 32);
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
@@ -198,7 +206,7 @@ test "discovery server handles publish and refresh through signed wire payloads"
 test "discovery server rejects publish records dated in the future" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
-    const server = Server{ .store = &store };
+    var server = Server{ .store = &store };
 
     const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd7} ** 32);
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
@@ -228,7 +236,7 @@ test "discovery server rejects publish records dated in the future" {
 test "discovery server rejects publish payload when node hex does not match signed record node id" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
-    const server = Server{ .store = &store };
+    var server = Server{ .store = &store };
 
     const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd8} ** 32);
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
@@ -266,7 +274,7 @@ test "discovery server rejects publish payload when node hex does not match sign
 test "discovery server enforces request payload semantics by method kind" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
-    const server = Server{ .store = &store };
+    var server = Server{ .store = &store };
     const node_hex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
     const bad_lookup = try protocol.encode(std.testing.allocator, .{
@@ -295,4 +303,55 @@ test "discovery server enforces request payload semantics by method kind" {
     });
     defer std.testing.allocator.free(bad_publish);
     try std.testing.expectError(MeshError.InvalidPeerRecord, server.handle(std.testing.allocator, bad_publish));
+}
+
+test "discovery server rate limits publish requests per node" {
+    var store = Store.init(std.testing.allocator);
+    defer store.deinit();
+
+    var limiter = RateLimiter(32).init(std.testing.allocator, 2, 60_000);
+    defer limiter.deinit();
+
+    var server = Server{ .store = &store, .publish_limiter = &limiter };
+
+    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd9} ** 32);
+    const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
+    defer std.testing.allocator.free(did);
+    const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
+        .{ .host = "203.0.113.80", .port = 4433 },
+    };
+    const hints = [_]@import("../peer/relay_hint.zig").RelayHint{
+        .{ .relay_id = "relay-ratelimit", .relay_address = "relay.example.net:4433" },
+    };
+
+    // Publish twice — should succeed
+    for (0..2) |i| {
+        var record = @import("../peer/peer_record.zig").PeerRecord{
+            .node_id = libself.NodeId.fromPublicKey(kp.public_key),
+            .did = did,
+            .published_at_ms = 5 + i,
+            .expires_at_ms = 500,
+            .endpoints = &endpoints,
+            .relay_hints = &hints,
+        };
+        try record.sign(std.testing.allocator, kp);
+        const msg = try @import("client.zig").buildPublish(std.testing.allocator, @intCast(20 + i), record);
+        defer std.testing.allocator.free(msg);
+        const rsp = try server.handle(std.testing.allocator, msg);
+        std.testing.allocator.free(rsp);
+    }
+
+    // Third publish — should be rate limited
+    var record3 = @import("../peer/peer_record.zig").PeerRecord{
+        .node_id = libself.NodeId.fromPublicKey(kp.public_key),
+        .did = did,
+        .published_at_ms = 7,
+        .expires_at_ms = 500,
+        .endpoints = &endpoints,
+        .relay_hints = &hints,
+    };
+    try record3.sign(std.testing.allocator, kp);
+    const msg3 = try @import("client.zig").buildPublish(std.testing.allocator, 22, record3);
+    defer std.testing.allocator.free(msg3);
+    try std.testing.expectError(MeshError.RateLimited, server.handle(std.testing.allocator, msg3));
 }
