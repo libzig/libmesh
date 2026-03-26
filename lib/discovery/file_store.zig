@@ -13,6 +13,7 @@ pub const FileStore = struct {
     allocator: std.mem.Allocator,
     dir: std.fs.Dir,
     cache: std.ArrayList(CacheEntry),
+    owns_dir: bool = true,
 
     const CacheEntry = struct {
         node_id: libself.NodeId,
@@ -36,7 +37,7 @@ pub const FileStore = struct {
     }
 
     pub fn openDir(allocator: std.mem.Allocator, dir: std.fs.Dir) FileStore {
-        return .{ .allocator = allocator, .dir = dir, .cache = .empty };
+        return .{ .allocator = allocator, .dir = dir, .cache = .empty, .owns_dir = false };
     }
 
     pub fn deinit(self: *FileStore) void {
@@ -44,7 +45,7 @@ pub const FileStore = struct {
             if (entry.parsed) |*p| p.deinit();
         }
         self.cache.deinit(self.allocator);
-        self.dir.close();
+        if (self.owns_dir) self.dir.close();
     }
 
     pub fn publish(self: *FileStore, record: PeerRecord, signer_public_key: libself.identity.PublicKey, now_ms: u64) MeshError!void {

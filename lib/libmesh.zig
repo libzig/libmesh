@@ -101,6 +101,7 @@ pub const scenario = struct {
     pub const session_roundtrip_full_case = @import("scenario/session_roundtrip_full_case.zig");
     pub const session_signaling_dice_case = @import("scenario/session_signaling_dice_case.zig");
     pub const signaling_dice_case = @import("scenario/signaling_dice_case.zig");
+    pub const persistent_discovery_case = @import("scenario/persistent_discovery_case.zig");
 };
 
 test "libmesh foundation imports libself and libfast" {
@@ -179,4 +180,5 @@ test "libmesh foundation imports libself and libfast" {
     _ = scenario.session_roundtrip_full_case;
     _ = scenario.session_signaling_dice_case;
     _ = scenario.signaling_dice_case;
+    _ = scenario.persistent_discovery_case;
 }
