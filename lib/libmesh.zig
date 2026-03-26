@@ -46,6 +46,7 @@ pub const discovery = struct {
     pub const service = @import("discovery/service.zig");
     pub const server = @import("discovery/server.zig");
     pub const store = @import("discovery/store.zig");
+    pub const file_store = @import("discovery/file_store.zig");
     pub const withdraw = @import("discovery/withdraw.zig");
 };
 

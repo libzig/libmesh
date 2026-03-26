@@ -1,0 +1,249 @@
+const std = @import("std");
+const libself = @import("libself");
+const MeshError = @import("../common/error.zig").MeshError;
+const PeerRecord = @import("../peer/peer_record.zig").PeerRecord;
+const peer_record_mod = @import("../peer/peer_record.zig");
+const mesh_time = @import("../common/time.zig");
+
+const max_record_bytes = 64 * 1024;
+
+/// File-backed discovery store. Each peer record is stored as a separate
+/// file in a directory, keyed by the hex-encoded NodeId.
+pub const FileStore = struct {
+    allocator: std.mem.Allocator,
+    dir: std.fs.Dir,
+    cache: std.ArrayList(CacheEntry),
+
+    const CacheEntry = struct {
+        node_id: libself.NodeId,
+        record: PeerRecord,
+        parsed: ?peer_record_mod.ParsedPeerRecord,
+    };
+
+    pub fn open(allocator: std.mem.Allocator, path: []const u8) !FileStore {
+        const dir = std.fs.cwd().openDir(path, .{ .iterate = true }) catch |err| {
+            if (err == error.FileNotFound) {
+                try std.fs.cwd().makePath(path);
+                return .{
+                    .allocator = allocator,
+                    .dir = try std.fs.cwd().openDir(path, .{ .iterate = true }),
+                    .cache = .empty,
+                };
+            }
+            return err;
+        };
+        return .{ .allocator = allocator, .dir = dir, .cache = .empty };
+    }
+
+    pub fn openDir(allocator: std.mem.Allocator, dir: std.fs.Dir) FileStore {
+        return .{ .allocator = allocator, .dir = dir, .cache = .empty };
+    }
+
+    pub fn deinit(self: *FileStore) void {
+        for (self.cache.items) |*entry| {
+            if (entry.parsed) |*p| p.deinit();
+        }
+        self.cache.deinit(self.allocator);
+        self.dir.close();
+    }
+
+    pub fn publish(self: *FileStore, record: PeerRecord, signer_public_key: libself.identity.PublicKey, now_ms: u64) MeshError!void {
+        try record.validate(now_ms);
+        if (!(record.verify(self.allocator, signer_public_key) catch false)) return MeshError.InvalidSignature;
+
+        const wire = record.wirePayloadAlloc(self.allocator) catch return MeshError.BufferTooSmall;
+        defer self.allocator.free(wire);
+
+        const filename = nodeIdFilename(record.node_id);
+        self.dir.writeFile(.{ .sub_path = &filename, .data = wire }) catch return MeshError.BufferTooSmall;
+
+        // Update cache
+        self.evictCached(record.node_id);
+        var parsed = peer_record_mod.parseWirePayload(self.allocator, wire) catch return MeshError.InvalidPeerRecord;
+        self.cache.append(self.allocator, .{
+            .node_id = record.node_id,
+            .record = parsed.record,
+            .parsed = parsed,
+        }) catch {
+            parsed.deinit();
+            return MeshError.BufferTooSmall;
+        };
+    }
+
+    pub fn lookup(self: *FileStore, node_id: libself.NodeId) MeshError!PeerRecord {
+        // Check cache first
+        for (self.cache.items) |entry| {
+            if (std.mem.eql(u8, &entry.node_id.toBytes(), &node_id.toBytes())) {
+                return entry.record;
+            }
+        }
+
+        // Load from disk
+        const filename = nodeIdFilename(node_id);
+        const data = self.dir.readFileAlloc(self.allocator, &filename, max_record_bytes) catch return MeshError.NotFound;
+        defer self.allocator.free(data);
+
+        var parsed = peer_record_mod.parseWirePayload(self.allocator, data) catch return MeshError.InvalidPeerRecord;
+        const record = parsed.record;
+        self.cache.append(self.allocator, .{
+            .node_id = node_id,
+            .record = record,
+            .parsed = parsed,
+        }) catch {
+            parsed.deinit();
+            return MeshError.BufferTooSmall;
+        };
+        return record;
+    }
+
+    pub fn lookupAt(self: *FileStore, node_id: libself.NodeId, now_ms: mesh_time.TimestampMs) MeshError!PeerRecord {
+        const record = try self.lookup(node_id);
+        if (mesh_time.expired(now_ms, record.expires_at_ms)) return MeshError.Expired;
+        return record;
+    }
+
+    pub fn withdraw(self: *FileStore, node_id: libself.NodeId) MeshError!void {
+        const filename = nodeIdFilename(node_id);
+        self.dir.deleteFile(&filename) catch return MeshError.NotFound;
+        self.evictCached(node_id);
+    }
+
+    fn evictCached(self: *FileStore, node_id: libself.NodeId) void {
+        var idx: usize = 0;
+        while (idx < self.cache.items.len) {
+            if (std.mem.eql(u8, &self.cache.items[idx].node_id.toBytes(), &node_id.toBytes())) {
+                var removed = self.cache.swapRemove(idx);
+                if (removed.parsed) |*p| p.deinit();
+                continue;
+            }
+            idx += 1;
+        }
+    }
+
+    fn nodeIdFilename(node_id: libself.NodeId) [64]u8 {
+        return node_id.toHex();
+    }
+};
+
+test "FileStore publish lookup withdraw roundtrip" {
+    const allocator = std.testing.allocator;
+
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    var store = FileStore.openDir(allocator, tmp.dir);
+    defer store.deinit();
+
+    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x41} ** 32);
+    const endpoint = @import("../peer/endpoint.zig").PublishedEndpoint{
+        .host = "10.0.0.1",
+        .port = 4433,
+    };
+    const hint = @import("../peer/relay_hint.zig").RelayHint{
+        .relay_id = "relay-a",
+        .relay_address = "relay.example.com:4433",
+    };
+
+    var record = PeerRecord{
+        .node_id = libself.NodeId.fromPublicKey(key_pair.public_key),
+        .published_at_ms = 10,
+        .expires_at_ms = 1000,
+        .endpoints = &.{endpoint},
+        .relay_hints = &.{hint},
+    };
+    try record.sign(allocator, key_pair);
+    try store.publish(record, key_pair.public_key, 20);
+
+    // Lookup from cache
+    const loaded = try store.lookup(record.node_id);
+    try std.testing.expectEqual(@as(u64, 10), loaded.published_at_ms);
+    try std.testing.expectEqual(@as(u64, 1000), loaded.expires_at_ms);
+
+    // Withdraw
+    try store.withdraw(record.node_id);
+    try std.testing.expectError(MeshError.NotFound, store.lookup(record.node_id));
+}
+
+test "FileStore persists records across instances" {
+    const allocator = std.testing.allocator;
+
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x42} ** 32);
+    const endpoint = @import("../peer/endpoint.zig").PublishedEndpoint{
+        .host = "10.0.0.2",
+        .port = 5000,
+    };
+
+    var record = PeerRecord{
+        .node_id = libself.NodeId.fromPublicKey(key_pair.public_key),
+        .published_at_ms = 100,
+        .expires_at_ms = 5000,
+        .endpoints = &.{endpoint},
+        .relay_hints = &.{},
+    };
+    try record.sign(allocator, key_pair);
+
+    // First store instance: publish
+    {
+        var store = FileStore.openDir(allocator, tmp.dir);
+        defer store.deinit();
+        try store.publish(record, key_pair.public_key, 200);
+    }
+
+    // Second store instance: lookup from disk (cache is empty)
+    {
+        var store2 = FileStore.openDir(allocator, tmp.dir);
+        defer store2.deinit();
+        const loaded = try store2.lookup(record.node_id);
+        try std.testing.expectEqual(@as(u64, 100), loaded.published_at_ms);
+        try std.testing.expectEqual(@as(usize, 1), loaded.endpoints.len);
+    }
+}
+
+test "FileStore rejects unsigned records" {
+    const allocator = std.testing.allocator;
+
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    var store = FileStore.openDir(allocator, tmp.dir);
+    defer store.deinit();
+
+    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x43} ** 32);
+
+    const record = PeerRecord{
+        .node_id = libself.NodeId.fromPublicKey(key_pair.public_key),
+        .published_at_ms = 10,
+        .expires_at_ms = 500,
+        .endpoints = &.{},
+        .relay_hints = &.{},
+    };
+    try std.testing.expectError(MeshError.InvalidSignature, store.publish(record, key_pair.public_key, 20));
+}
+
+test "FileStore lookupAt rejects expired records" {
+    const allocator = std.testing.allocator;
+
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    var store = FileStore.openDir(allocator, tmp.dir);
+    defer store.deinit();
+
+    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x44} ** 32);
+
+    var record = PeerRecord{
+        .node_id = libself.NodeId.fromPublicKey(key_pair.public_key),
+        .published_at_ms = 10,
+        .expires_at_ms = 50,
+        .endpoints = &.{},
+        .relay_hints = &.{},
+    };
+    try record.sign(allocator, key_pair);
+    try store.publish(record, key_pair.public_key, 20);
+
+    _ = try store.lookupAt(record.node_id, 49);
+    try std.testing.expectError(MeshError.Expired, store.lookupAt(record.node_id, 51));
+}
