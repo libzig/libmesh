@@ -103,6 +103,48 @@ pub const FileStore = struct {
         return record;
     }
 
+    /// Scan the directory and load all peer records into cache.
+    /// Returns the number of records loaded.
+    pub fn loadAll(self: *FileStore) !usize {
+        var count: usize = 0;
+        var iter = self.dir.iterate();
+        while (try iter.next()) |entry| {
+            if (entry.kind != .file) continue;
+            if (entry.name.len != 64) continue; // NodeId hex filenames are 64 chars
+
+            const data = self.dir.readFileAlloc(self.allocator, entry.name, max_record_bytes) catch continue;
+            defer self.allocator.free(data);
+
+            var parsed = peer_record_mod.parseWirePayload(self.allocator, data) catch continue;
+            const record = parsed.record;
+            const node_id = record.node_id;
+
+            // Skip if already cached
+            var already_cached = false;
+            for (self.cache.items) |cached| {
+                if (std.mem.eql(u8, &cached.node_id.toBytes(), &node_id.toBytes())) {
+                    already_cached = true;
+                    break;
+                }
+            }
+            if (already_cached) {
+                parsed.deinit();
+                continue;
+            }
+
+            self.cache.append(self.allocator, .{
+                .node_id = node_id,
+                .record = record,
+                .parsed = parsed,
+            }) catch {
+                parsed.deinit();
+                continue;
+            };
+            count += 1;
+        }
+        return count;
+    }
+
     pub fn withdraw(self: *FileStore, node_id: libself.NodeId) MeshError!void {
         const filename = nodeIdFilename(node_id);
         self.dir.deleteFile(&filename) catch return MeshError.NotFound;
@@ -247,4 +289,49 @@ test "FileStore lookupAt rejects expired records" {
 
     _ = try store.lookupAt(record.node_id, 49);
     try std.testing.expectError(MeshError.Expired, store.lookupAt(record.node_id, 51));
+}
+
+test "FileStore loadAll scans directory and populates cache" {
+    const allocator = std.testing.allocator;
+
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    const kp_a = try libself.identity.KeyPair.fromSeed([_]u8{0x51} ** 32);
+    const kp_b = try libself.identity.KeyPair.fromSeed([_]u8{0x52} ** 32);
+    const ep = @import("../peer/endpoint.zig").PublishedEndpoint{ .host = "10.0.0.1", .port = 4433 };
+
+    // Publish 2 records directly via file writes
+    var rec_a = PeerRecord{
+        .node_id = libself.NodeId.fromPublicKey(kp_a.public_key),
+        .published_at_ms = 100, .expires_at_ms = 5000,
+        .endpoints = &.{ep}, .relay_hints = &.{},
+    };
+    try rec_a.sign(allocator, kp_a);
+    const wire_a = try rec_a.wirePayloadAlloc(allocator);
+    defer allocator.free(wire_a);
+    try tmp.dir.writeFile(.{ .sub_path = &FileStore.nodeIdFilename(rec_a.node_id), .data = wire_a });
+
+    var rec_b = PeerRecord{
+        .node_id = libself.NodeId.fromPublicKey(kp_b.public_key),
+        .published_at_ms = 100, .expires_at_ms = 5000,
+        .endpoints = &.{ep}, .relay_hints = &.{},
+    };
+    try rec_b.sign(allocator, kp_b);
+    const wire_b = try rec_b.wirePayloadAlloc(allocator);
+    defer allocator.free(wire_b);
+    try tmp.dir.writeFile(.{ .sub_path = &FileStore.nodeIdFilename(rec_b.node_id), .data = wire_b });
+
+    // loadAll from fresh store — need iterate capability
+    const root_path = try tmp.dir.realpathAlloc(allocator, ".");
+    defer allocator.free(root_path);
+    const iter_dir = try std.fs.cwd().openDir(root_path, .{ .iterate = true });
+
+    var store = FileStore.openDir(allocator, iter_dir);
+    store.owns_dir = true;
+    defer store.deinit();
+
+    const loaded = try store.loadAll();
+    try std.testing.expectEqual(@as(usize, 2), loaded);
+    try std.testing.expectEqual(@as(usize, 2), store.cache.items.len);
 }
