@@ -6,7 +6,7 @@ pub fn main() !void {
     var store = libmesh.discovery.store.InMemoryStore.init(allocator);
     defer store.deinit();
 
-    const key_pair = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x51} ** 32);
+    const key_pair = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x51));
     const endpoints = [_]libmesh.peer.endpoint.PublishedEndpoint{
         .{ .host = "198.51.100.10", .port = 4433 },
     };
@@ -31,7 +31,7 @@ test "publish_lookup example flow publishes and resolves local record" {
     var store = libmesh.discovery.store.InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x52} ** 32);
+    const key_pair = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x52));
     const endpoints = [_]libmesh.peer.endpoint.PublishedEndpoint{
         .{ .host = "198.51.100.11", .port = 4433 },
     };
@@ -56,7 +56,7 @@ test "publish_lookup example demonstrates freshness-aware lookup and expiry prun
     var store = libmesh.discovery.store.InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x53} ** 32);
+    const key_pair = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x53));
     const endpoints = [_]libmesh.peer.endpoint.PublishedEndpoint{
         .{ .host = "198.51.100.12", .port = 4433 },
     };

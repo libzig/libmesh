@@ -12,8 +12,8 @@ test "persistent discovery: publish survives store restart" {
     var tmp = std.testing.tmpDir(.{});
     defer tmp.cleanup();
 
-    const key_a = try libself.identity.KeyPair.fromSeed([_]u8{0xd1} ** 32);
-    const key_b = try libself.identity.KeyPair.fromSeed([_]u8{0xd2} ** 32);
+    const key_a = try libself.identity.KeyPair.fromSeed(@splat(0xd1));
+    const key_b = try libself.identity.KeyPair.fromSeed(@splat(0xd2));
 
     const ep_a = @import("../peer/endpoint.zig").PublishedEndpoint{ .host = "10.0.0.1", .port = 4433 };
     const ep_b = @import("../peer/endpoint.zig").PublishedEndpoint{ .host = "10.0.0.2", .port = 4433 };

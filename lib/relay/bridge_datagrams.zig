@@ -16,8 +16,8 @@ pub fn forward(
 
 test "datagram bridge forwards authenticated datagrams" {
     const libself = @import("libself");
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xe1} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xe2} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xe1));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xe2));
     const session = RelaySession{
         .id = 1,
         .source_node_id = libself.NodeId.fromPublicKey(source.public_key),
@@ -34,8 +34,8 @@ test "datagram bridge forwards authenticated datagrams" {
 
 test "datagram bridge rejects unauthenticated or oversized datagrams" {
     const libself = @import("libself");
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xe3} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xe4} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xe3));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xe4));
     const unauth = RelaySession{
         .id = 2,
         .source_node_id = libself.NodeId.fromPublicKey(source.public_key),

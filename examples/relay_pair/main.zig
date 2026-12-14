@@ -11,8 +11,8 @@ pub fn main() !void {
     });
     defer server.deinit();
 
-    const a = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x61} ** 32);
-    const b = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x62} ** 32);
+    const a = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x61));
+    const b = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x62));
     const a_did = try libmesh.Foundation.DidKey.fromKeyPair(a).encode(allocator);
     defer allocator.free(a_did);
     const b_did = try libmesh.Foundation.DidKey.fromKeyPair(b).encode(allocator);
@@ -34,8 +34,8 @@ test "relay_pair example opens reverse sessions and forwards stream bytes" {
     defer server.deinit();
     const relay = libmesh.relay.service.Service{ .server = &server };
 
-    const a = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x63} ** 32);
-    const b = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x64} ** 32);
+    const a = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x63));
+    const b = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x64));
     const a_did = try libmesh.Foundation.DidKey.fromKeyPair(a).encode(std.testing.allocator);
     defer std.testing.allocator.free(a_did);
     const b_did = try libmesh.Foundation.DidKey.fromKeyPair(b).encode(std.testing.allocator);
@@ -62,8 +62,8 @@ test "relay_pair example forwards datagrams for authenticated sessions" {
     defer server.deinit();
     const relay = libmesh.relay.service.Service{ .server = &server };
 
-    const a = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x65} ** 32);
-    const b = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x66} ** 32);
+    const a = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x65));
+    const b = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x66));
     const a_did = try libmesh.Foundation.DidKey.fromKeyPair(a).encode(std.testing.allocator);
     defer std.testing.allocator.free(a_did);
     const b_did = try libmesh.Foundation.DidKey.fromKeyPair(b).encode(std.testing.allocator);

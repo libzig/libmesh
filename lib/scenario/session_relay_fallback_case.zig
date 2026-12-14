@@ -16,7 +16,7 @@ test "session scenario case C: relay fallback path over session transport" {
         .handler = .{ .store = &store },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xb3} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xb3));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{

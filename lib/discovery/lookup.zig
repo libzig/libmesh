@@ -12,7 +12,7 @@ test "lookup.run returns stored peer record" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xc2} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xc2));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.21", .port = 4433 },
     };

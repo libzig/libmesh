@@ -50,7 +50,7 @@ pub fn buildPlan(
 
 fn fixtureResolvedPeer() ResolvedPeer {
     const libself = @import("libself");
-    const key_pair = libself.identity.KeyPair.fromSeed([_]u8{0x97} ** 32) catch unreachable;
+    const key_pair = libself.identity.KeyPair.fromSeed(@splat(0x97)) catch unreachable;
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.40", .port = 4433, .priority = 10 },
     };

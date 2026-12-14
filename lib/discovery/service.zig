@@ -37,7 +37,7 @@ test "discovery service provides publish lookup refresh withdraw lifecycle" {
     var store = InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x44} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x44));
     const service = Service{
         .store = &store,
         .signer_public_key = key_pair.public_key,
@@ -77,7 +77,7 @@ test "discovery service lookupAt and expire enforce freshness checks" {
     var store = InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x45} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x45));
     const service = Service{
         .store = &store,
         .signer_public_key = key_pair.public_key,

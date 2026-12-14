@@ -110,7 +110,7 @@ test "discovery server handles lookup and returns response payload" {
     defer store.deinit();
     var server = Server{ .store = &store };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd2} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd2));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.30", .port = 4433 },
     };
@@ -142,7 +142,7 @@ test "discovery server handles withdraw request" {
     defer store.deinit();
     var server = Server{ .store = &store };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd3} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd3));
     const node_id = libself.NodeId.fromPublicKey(kp.public_key);
 
     const withdraw_msg = try @import("client.zig").buildWithdraw(std.testing.allocator, 10, node_id);
@@ -159,7 +159,7 @@ test "discovery server handles publish and refresh through signed wire payloads"
     defer store.deinit();
     var server = Server{ .store = &store };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd6} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd6));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -208,7 +208,7 @@ test "discovery server rejects publish records dated in the future" {
     defer store.deinit();
     var server = Server{ .store = &store };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd7} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd7));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -238,7 +238,7 @@ test "discovery server rejects publish payload when node hex does not match sign
     defer store.deinit();
     var server = Server{ .store = &store };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd8} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd8));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -314,7 +314,7 @@ test "discovery server rate limits publish requests per node" {
 
     var server = Server{ .store = &store, .publish_limiter = &limiter };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd9} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd9));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{

@@ -32,7 +32,7 @@ pub const Policy = struct {
 };
 
 fn fixturePeer(has_direct: bool, has_relay: bool) ResolvedPeer {
-    const key_pair = @import("libself").identity.KeyPair.fromSeed([_]u8{0x96} ** 32) catch unreachable;
+    const key_pair = @import("libself").identity.KeyPair.fromSeed(@splat(0x96)) catch unreachable;
     const node_id = @import("libself").NodeId.fromPublicKey(key_pair.public_key);
     const endpoints_empty = [_]@import("../peer/endpoint.zig").PublishedEndpoint{};
     const endpoints_one = [_]@import("../peer/endpoint.zig").PublishedEndpoint{

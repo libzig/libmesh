@@ -21,7 +21,7 @@ test "scenario case B uses signaling and plans signaling_then_direct route" {
     var store = @import("../discovery/store.zig").InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0xa2} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0xa2));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.201", .port = 4433, .priority = 10 },
     };
@@ -64,7 +64,7 @@ test "scenario case B downgrades to relay plan when libdice is unavailable" {
     var store = @import("../discovery/store.zig").InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0xa4} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0xa4));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.202", .port = 4433, .priority = 10 },
     };

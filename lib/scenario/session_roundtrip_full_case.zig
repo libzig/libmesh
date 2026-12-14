@@ -34,7 +34,7 @@ test "session roundtrip full case covers discovery signaling and relay fallback 
         .server = .{ .id = "mesh-relay", .bus = &bus },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xb4} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xb4));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{

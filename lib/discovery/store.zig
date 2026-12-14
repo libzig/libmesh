@@ -166,7 +166,7 @@ test "InMemoryStore publish and lookup returns verified peer record" {
     var store = InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x31} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x31));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.70", .port = 4433 },
     };
@@ -192,7 +192,7 @@ test "InMemoryStore rejects unsigned or invalid signatures" {
     var store = InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x32} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x32));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "mesh.example", .port = 4433 },
     };
@@ -214,7 +214,7 @@ test "InMemoryStore refresh and withdraw enforce lifecycle" {
     var store = InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x33} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x33));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.90", .port = 4433 },
     };
@@ -246,7 +246,7 @@ test "InMemoryStore lookupAt returns Expired once record expiry is reached" {
     var store = InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x34} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x34));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.91", .port = 4433 },
     };
@@ -271,8 +271,8 @@ test "InMemoryStore pruneExpired removes stale entries and keeps fresh entries" 
     var store = InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const a = try libself.identity.KeyPair.fromSeed([_]u8{0x35} ** 32);
-    const b = try libself.identity.KeyPair.fromSeed([_]u8{0x36} ** 32);
+    const a = try libself.identity.KeyPair.fromSeed(@splat(0x35));
+    const b = try libself.identity.KeyPair.fromSeed(@splat(0x36));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.92", .port = 4433 },
     };

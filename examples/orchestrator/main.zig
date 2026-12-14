@@ -2,7 +2,7 @@ const std = @import("std");
 const libmesh = @import("libmesh");
 
 pub fn main() !void {
-    const key_pair = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x71} ** 32);
+    const key_pair = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x71));
     const endpoints = [_]libmesh.peer.endpoint.PublishedEndpoint{
         .{ .host = "198.51.100.230", .port = 4433, .priority = 10 },
     };
@@ -58,7 +58,7 @@ pub fn main() !void {
 }
 
 test "orchestrator example returns relay outcome when direct is disabled" {
-    const key_pair = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x72} ** 32);
+    const key_pair = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x72));
     const endpoints = [_]libmesh.peer.endpoint.PublishedEndpoint{
         .{ .host = "198.51.100.231", .port = 4433, .priority = 10 },
     };
@@ -90,7 +90,7 @@ test "orchestrator example returns relay outcome when direct is disabled" {
 }
 
 test "orchestrator example opens direct session through driver helper" {
-    const key_pair = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x73} ** 32);
+    const key_pair = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x73));
     const endpoints = [_]libmesh.peer.endpoint.PublishedEndpoint{
         .{ .host = "198.51.100.232", .port = 4433, .priority = 10 },
     };
@@ -144,7 +144,7 @@ test "orchestrator example opens direct session through driver helper" {
 }
 
 test "orchestrator example falls back to relay session through driver helper" {
-    const key_pair = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x74} ** 32);
+    const key_pair = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x74));
     const endpoints = [_]libmesh.peer.endpoint.PublishedEndpoint{
         .{ .host = "198.51.100.233", .port = 4433, .priority = 10 },
     };
@@ -198,7 +198,7 @@ test "orchestrator example falls back to relay session through driver helper" {
 }
 
 test "orchestrator example chooses relay when traversal is required but libdice is unavailable" {
-    const key_pair = try libmesh.Foundation.KeyPair.fromSeed([_]u8{0x75} ** 32);
+    const key_pair = try libmesh.Foundation.KeyPair.fromSeed(@splat(0x75));
     const endpoints = [_]libmesh.peer.endpoint.PublishedEndpoint{
         .{ .host = "198.51.100.234", .port = 4433, .priority = 10 },
     };

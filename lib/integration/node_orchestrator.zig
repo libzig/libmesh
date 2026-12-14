@@ -157,7 +157,7 @@ pub fn connectViaSessionControl(
 
 fn fixtureResolvedPeer() ResolvedPeer {
     const libself = @import("libself");
-    const key_pair = libself.identity.KeyPair.fromSeed([_]u8{0xd1} ** 32) catch unreachable;
+    const key_pair = libself.identity.KeyPair.fromSeed(@splat(0xd1)) catch unreachable;
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.220", .port = 4433, .priority = 10 },
     };
@@ -248,7 +248,7 @@ test "node orchestrator session-control path returns direct outcome" {
         .server = .{ .id = "mesh-relay", .bus = &bus },
     };
 
-    const kp = try @import("libself").identity.KeyPair.fromSeed([_]u8{0xd2} ** 32);
+    const kp = try @import("libself").identity.KeyPair.fromSeed(@splat(0xd2));
     const did = try @import("libself").DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -310,7 +310,7 @@ test "node orchestrator session-control path returns signaling/direct and relay 
         .server = .{ .id = "mesh-relay", .bus = &bus },
     };
 
-    const kp = try @import("libself").identity.KeyPair.fromSeed([_]u8{0xd3} ** 32);
+    const kp = try @import("libself").identity.KeyPair.fromSeed(@splat(0xd3));
     const did = try @import("libself").DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{

@@ -50,8 +50,8 @@ test "relay service opens sessions and reports match when reverse peer arrives" 
     defer server.deinit();
     const service = Service{ .server = &server };
 
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xd5} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xd6} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xd5));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xd6));
     const allocator = std.testing.allocator;
     const source_did = try libself.DidKey.fromKeyPair(source).encode(allocator);
     defer allocator.free(source_did);
@@ -66,8 +66,8 @@ test "relay service opens sessions and reports match when reverse peer arrives" 
 }
 
 test "relay service forwards streams and datagrams for authenticated sessions" {
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xd7} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xd8} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xd7));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xd8));
     const allocator = std.testing.allocator;
     const source_did = try libself.DidKey.fromKeyPair(source).encode(allocator);
     defer allocator.free(source_did);

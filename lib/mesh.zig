@@ -113,7 +113,7 @@ test "mesh API publishes and looks up signed peer records" {
     var store = store_mod.InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x88} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x88));
     const endpoints = [_]@import("peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.120", .port = 4433 },
     };
@@ -158,8 +158,8 @@ test "mesh API opens relay routes and resolves routes" {
     });
     defer relay_server.deinit();
 
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0x89} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0x8a} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0x89));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0x8a));
     const source_did = try libself.DidKey.fromKeyPair(source).encode(std.testing.allocator);
     defer std.testing.allocator.free(source_did);
     const target_did = try libself.DidKey.fromKeyPair(target).encode(std.testing.allocator);
@@ -207,7 +207,7 @@ test "mesh API supports freshness-aware lookup and expiry pruning" {
     var store = store_mod.InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x8b} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x8b));
     const endpoints = [_]@import("peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.121", .port = 4433 },
     };
@@ -231,7 +231,7 @@ test "mesh API supports freshness-aware lookup and expiry pruning" {
 }
 
 test "mesh API connectPeerViaDriver opens relay fallback route when direct dial fails" {
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0x8c} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0x8c));
     const endpoints = [_]@import("peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.251", .port = 4433, .priority = 10 },
     };
@@ -295,7 +295,7 @@ test "mesh API connectPeerViaDriver opens relay fallback route when direct dial 
 }
 
 test "mesh API connectPeerViaDriverDefault opens direct route when available" {
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0x8d} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0x8d));
     const endpoints = [_]@import("peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.252", .port = 4433, .priority = 10 },
     };

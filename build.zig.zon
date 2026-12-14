@@ -1,14 +1,14 @@
 .{
     .name = .libmesh,
-    .version = "0.0.2",
+    .version = "0.0.3",
     .dependencies = .{
         .libself = .{
-            .url = "git+https://github.com/libzig/libself#0.0.2",
-            .hash = "libself-0.0.2-OSVzaCyRAQDDm-KO9x_qZxEtE49ZiG-zMBdaxQOhCEJa",
+            .url = "git+https://github.com/libzig/libself?ref=0.0.3#7df0a71ea5de3182a3d90caf4f372d6722b02cd6",
+            .hash = "libself-0.0.3-OSVzaP6ZAQBN_fKxZqk_ikJnAsoLKcdQQLn5JBfj28YN",
         },
         .libfast = .{
-            .url = "git+https://github.com/libzig/libfast#0.0.16",
-            .hash = "libfast-0.0.16-BoxUpZaTDAClNv5M5VImaQ06w2vVSI5HSbOADKDNqIXq",
+            .url = "git+https://github.com/libzig/libfast?ref=0.0.18#a21fe1e1266f24fae7de199021e0e1815918ebcc",
+            .hash = "libfast-0.0.18-BoxUpT1SDQD508KoTiUgCW_SxweZuB0bLixkODFsWLqo",
         },
     },
     .paths = .{

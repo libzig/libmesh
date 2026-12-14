@@ -41,8 +41,8 @@ pub fn openAuthenticated(
 }
 
 test "openAuthenticated accepts matching did:key/public-key pairs" {
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0x91} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0x92} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0x91));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0x92));
     const allocator = std.testing.allocator;
     const source_did = try libself.DidKey.fromKeyPair(source).encode(allocator);
     defer allocator.free(source_did);
@@ -54,8 +54,8 @@ test "openAuthenticated accepts matching did:key/public-key pairs" {
 }
 
 test "openAuthenticated rejects did/key mismatches" {
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0x93} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0x94} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0x93));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0x94));
     const allocator = std.testing.allocator;
     const source_did = try libself.DidKey.fromKeyPair(source).encode(allocator);
     defer allocator.free(source_did);

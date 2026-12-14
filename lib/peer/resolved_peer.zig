@@ -18,7 +18,7 @@ pub const ResolvedPeer = struct {
 };
 
 test "ResolvedPeer allRoutes merges and sorts candidates" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0x55} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0x55));
     const endpoints = [_]@import("endpoint.zig").PublishedEndpoint{};
     const hints = [_]@import("relay_hint.zig").RelayHint{};
     const record = PeerRecord{

@@ -109,7 +109,7 @@ test "libmesh foundation imports libself and libfast" {
     try std.testing.expectEqualStrings("hello from libmesh", hello());
     try std.testing.expect(libfast.version.len > 0);
 
-    const key_pair = try Foundation.KeyPair.fromSeed([_]u8{0x11} ** 32);
+    const key_pair = try Foundation.KeyPair.fromSeed(@splat(0x11));
     const node_id = Foundation.NodeId.fromPublicKey(key_pair.public_key);
     try std.testing.expect(node_id.toHex().len == 64);
 

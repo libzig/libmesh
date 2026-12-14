@@ -10,7 +10,7 @@ test "expire.run prunes stale records and returns removed count" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xc5} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xc5));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.24", .port = 4433 },
     };

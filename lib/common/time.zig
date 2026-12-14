@@ -3,7 +3,7 @@ const std = @import("std");
 pub const TimestampMs = u64;
 
 pub fn nowMs() TimestampMs {
-    const current = std.time.milliTimestamp();
+    const current = std.Io.Clock.real.now(std.Io.Threaded.global_single_threaded.io()).toMilliseconds();
     if (current < 0) return 0;
     return @intCast(current);
 }

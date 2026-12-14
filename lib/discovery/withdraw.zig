@@ -11,7 +11,7 @@ test "withdraw.run removes previously stored record" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xc4} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xc4));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.23", .port = 4433 },
     };

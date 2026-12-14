@@ -16,7 +16,7 @@ test "session scenario case B: signaling over session transport yields signaling
         .handler = .{ .store = &store },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xb2} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xb2));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{

@@ -222,7 +222,7 @@ test "discovery session transport publish lookup refresh withdraw flow works" {
         .handler = .{ .store = &store },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xe1} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xe1));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -278,7 +278,7 @@ test "discovery session transport rejects mismatched major versions" {
         .handler = .{ .store = &store },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xe2} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xe2));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -324,7 +324,7 @@ test "discovery session transport rejects missing discovery capability" {
         .handler = .{ .store = &store },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xe3} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xe3));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -369,7 +369,7 @@ test "discovery session transport roundtrip helpers run publish lookup refresh w
         .handler = .{ .store = &store },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xe4} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xe4));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -414,7 +414,7 @@ test "discovery session transport roundtrip retries on invalid first response" {
         .handler = .{ .store = &store },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xe5} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xe5));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -464,7 +464,7 @@ test "discovery session transport roundtrip ignores spoofed responder packets" {
         .bus = &bus,
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xe6} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xe6));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -505,7 +505,7 @@ test "discovery session transport roundtrip retries when payload correlation mis
         .handler = .{ .store = &store },
     };
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xeb} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xeb));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{

@@ -79,8 +79,8 @@ fn sameNode(a: libself.NodeId, b: libself.NodeId) bool {
 }
 
 test "matcher returns a match when reverse pair arrives" {
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xc1} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xc2} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xc1));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xc2));
     var matcher = Matcher.init(std.testing.allocator);
     defer matcher.deinit();
 
@@ -110,8 +110,8 @@ test "matcher returns a match when reverse pair arrives" {
 }
 
 test "matcher rejects unauthenticated sessions" {
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xc3} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xc4} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xc3));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xc4));
     var matcher = Matcher.init(std.testing.allocator);
     defer matcher.deinit();
 
@@ -127,8 +127,8 @@ test "matcher rejects unauthenticated sessions" {
 }
 
 test "matcher rejects duplicate session ids while pending" {
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xc5} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xc6} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xc5));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xc6));
     var matcher = Matcher.init(std.testing.allocator);
     defer matcher.deinit();
 
@@ -153,8 +153,8 @@ test "matcher rejects duplicate session ids while pending" {
 }
 
 test "matcher removePendingSession removes queued entries by session id" {
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xc7} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xc8} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xc7));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xc8));
     var matcher = Matcher.init(std.testing.allocator);
     defer matcher.deinit();
 

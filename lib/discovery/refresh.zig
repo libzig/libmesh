@@ -12,7 +12,7 @@ test "refresh.run updates existing record" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xc3} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xc3));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.22", .port = 4433 },
     };

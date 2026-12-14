@@ -14,12 +14,12 @@ pub fn forward(
 }
 
 test "forward writes bytes when relay session is authenticated" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0xa1} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0xa1));
     const node_id = @import("libself").NodeId.fromPublicKey(key_pair.public_key);
     const session = RelaySession{
         .id = 7,
         .source_node_id = node_id,
-        .target_node_id = @import("libself").NodeId.fromPublicKey((try @import("libself").identity.KeyPair.fromSeed([_]u8{0xa2} ** 32)).public_key),
+        .target_node_id = @import("libself").NodeId.fromPublicKey((try @import("libself").identity.KeyPair.fromSeed(@splat(0xa2))).public_key),
         .source_did = "did:key:source",
         .target_did = "did:key:target",
         .authenticated = true,
@@ -33,11 +33,11 @@ test "forward writes bytes when relay session is authenticated" {
 }
 
 test "forward rejects unauthenticated relay session" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0xa3} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0xa3));
     const session = RelaySession{
         .id = 8,
         .source_node_id = @import("libself").NodeId.fromPublicKey(key_pair.public_key),
-        .target_node_id = @import("libself").NodeId.fromPublicKey((try @import("libself").identity.KeyPair.fromSeed([_]u8{0xa4} ** 32)).public_key),
+        .target_node_id = @import("libself").NodeId.fromPublicKey((try @import("libself").identity.KeyPair.fromSeed(@splat(0xa4))).public_key),
         .source_did = "did:key:source",
         .target_did = "did:key:target",
         .authenticated = false,

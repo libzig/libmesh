@@ -98,8 +98,8 @@ test "relay server opens authenticated session and matches reverse peer" {
     });
     defer server.deinit();
 
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xb1} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xb2} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xb1));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xb2));
     const allocator = std.testing.allocator;
     const source_did = try libself.DidKey.fromKeyPair(source).encode(allocator);
     defer allocator.free(source_did);
@@ -124,8 +124,8 @@ test "relay server rejects invalid did/public key combinations" {
     });
     defer server.deinit();
 
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xb3} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xb4} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xb3));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xb4));
     const allocator = std.testing.allocator;
     const source_did = try libself.DidKey.fromKeyPair(source).encode(allocator);
     defer allocator.free(source_did);
@@ -147,8 +147,8 @@ test "relay server close removes active session" {
     });
     defer server.deinit();
 
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xb5} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xb6} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xb5));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xb6));
     const allocator = std.testing.allocator;
     const source_did = try libself.DidKey.fromKeyPair(source).encode(allocator);
     defer allocator.free(source_did);
@@ -172,8 +172,8 @@ test "relay server rejects duplicate active session ids" {
     });
     defer server.deinit();
 
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xb7} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xb8} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xb7));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xb8));
     const allocator = std.testing.allocator;
     const source_did = try libself.DidKey.fromKeyPair(source).encode(allocator);
     defer allocator.free(source_did);

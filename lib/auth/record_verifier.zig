@@ -15,7 +15,7 @@ pub fn verifyRecord(
 }
 
 test "verifyRecord accepts a valid signed peer record" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0xb2} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0xb2));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.12", .port = 4433 },
     };
@@ -35,8 +35,8 @@ test "verifyRecord accepts a valid signed peer record" {
 }
 
 test "verifyRecord rejects wrong signer public key" {
-    const signer = try libself.identity.KeyPair.fromSeed([_]u8{0xb3} ** 32);
-    const other = try libself.identity.KeyPair.fromSeed([_]u8{0xb4} ** 32);
+    const signer = try libself.identity.KeyPair.fromSeed(@splat(0xb3));
+    const other = try libself.identity.KeyPair.fromSeed(@splat(0xb4));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.13", .port = 4433 },
     };

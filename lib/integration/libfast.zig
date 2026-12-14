@@ -174,7 +174,7 @@ test "relayHintToTarget rejects unbracketed ipv6 host:port format" {
 }
 
 test "resolveTargets materializes ordered direct and relay targets" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0x71} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0x71));
     const endpoints = [_]PublishedEndpoint{
         .{ .host = "203.0.113.62", .port = 4433, .priority = 10 },
     };
@@ -217,7 +217,7 @@ test "resolveTargets materializes ordered direct and relay targets" {
 }
 
 test "resolveTargets uses endpoint and relay priority order across multiple hints" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0x72} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0x72));
     const endpoints = [_]PublishedEndpoint{
         .{ .host = "198.51.100.70", .port = 4433, .priority = 1 },
         .{ .host = "198.51.100.71", .port = 4433, .priority = 9 },
@@ -256,7 +256,7 @@ test "resolveTargets uses endpoint and relay priority order across multiple hint
 }
 
 test "resolveTargets can still return relay target when direct hints are absent" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0x73} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0x73));
     const endpoints = [_]PublishedEndpoint{};
     const hints = [_]RelayHint{
         .{ .relay_id = "relay-only", .relay_address = "relay.example.net:9443", .priority = 5 },
@@ -290,7 +290,7 @@ test "resolveTargets can still return relay target when direct hints are absent"
 }
 
 test "resolveTargets skips invalid direct endpoint hints when another direct hint is usable" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0x74} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0x74));
     const endpoints = [_]PublishedEndpoint{
         .{ .host = "", .port = 4433, .priority = 10 },
         .{ .host = "198.51.100.75", .port = 4433, .priority = 1 },
@@ -324,7 +324,7 @@ test "resolveTargets skips invalid direct endpoint hints when another direct hin
 }
 
 test "resolveTargets skips invalid relay hints when another relay hint is usable" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0x75} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0x75));
     const endpoints = [_]PublishedEndpoint{};
     const hints = [_]RelayHint{
         .{ .relay_id = "relay-bad", .relay_address = "2001:db8::99:9443", .priority = 10 },
@@ -361,7 +361,7 @@ test "resolveTargets skips invalid relay hints when another relay hint is usable
 }
 
 test "resolveTargets does not duplicate direct targets when route candidates exceed endpoint hints" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0x76} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0x76));
     const endpoints = [_]PublishedEndpoint{
         .{ .host = "198.51.100.90", .port = 4433, .priority = 10 },
     };
@@ -395,7 +395,7 @@ test "resolveTargets does not duplicate direct targets when route candidates exc
 }
 
 test "resolveTargets does not duplicate relay targets when route candidates exceed relay hints" {
-    const key_pair = try @import("libself").identity.KeyPair.fromSeed([_]u8{0x77} ** 32);
+    const key_pair = try @import("libself").identity.KeyPair.fromSeed(@splat(0x77));
     const endpoints = [_]PublishedEndpoint{};
     const hints = [_]RelayHint{
         .{ .relay_id = "relay-one", .relay_address = "relay.example.net:7443", .priority = 10 },

@@ -30,7 +30,7 @@ pub fn verifyPayload(payload: []const u8, signature: Signature, public_key: libs
 }
 
 test "libself integration binds node ids and did:key values to key material" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x81} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x81));
     const node_id = nodeIdFromPublicKey(key_pair.public_key);
     try std.testing.expect(node_id.toHex().len == 64);
 
@@ -41,8 +41,8 @@ test "libself integration binds node ids and did:key values to key material" {
 }
 
 test "libself integration verifies signatures and rejects key mismatch" {
-    const signer = try libself.identity.KeyPair.fromSeed([_]u8{0x82} ** 32);
-    const other = try libself.identity.KeyPair.fromSeed([_]u8{0x83} ** 32);
+    const signer = try libself.identity.KeyPair.fromSeed(@splat(0x82));
+    const other = try libself.identity.KeyPair.fromSeed(@splat(0x83));
     const payload = "mesh-payload";
     const sig = try signPayload(payload, signer);
     try std.testing.expect(verifyPayload(payload, sig, signer.public_key));

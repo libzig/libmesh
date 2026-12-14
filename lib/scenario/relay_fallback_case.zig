@@ -21,8 +21,8 @@ test "scenario case C falls back to relay and opens authenticated route" {
     var store = @import("../discovery/store.zig").InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xa3} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xa4} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xa3));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xa4));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.202", .port = 4433, .priority = 10 },
     };

@@ -12,7 +12,7 @@ test "publish.run stores a verified peer record" {
     var store = Store.init(std.testing.allocator);
     defer store.deinit();
 
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xc1} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xc1));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.20", .port = 4433 },
     };

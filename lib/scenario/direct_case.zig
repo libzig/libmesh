@@ -19,7 +19,7 @@ test "scenario case A resolves a direct route and skips relay" {
     var store = @import("../discovery/store.zig").InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0xa1} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0xa1));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.200", .port = 4433, .priority = 10 },
     };

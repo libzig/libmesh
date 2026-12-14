@@ -7,7 +7,7 @@ test "scenario failure mode: stale discovery record is rejected at lookup time" 
     var store = @import("../discovery/store.zig").InMemoryStore.init(std.testing.allocator);
     defer store.deinit();
 
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0xa5} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0xa5));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "198.51.100.203", .port = 4433 },
     };
@@ -38,8 +38,8 @@ test "scenario failure mode: relay open rejects did/public-key mismatch" {
     });
     defer relay_server.deinit();
 
-    const source = try libself.identity.KeyPair.fromSeed([_]u8{0xa6} ** 32);
-    const target = try libself.identity.KeyPair.fromSeed([_]u8{0xa7} ** 32);
+    const source = try libself.identity.KeyPair.fromSeed(@splat(0xa6));
+    const target = try libself.identity.KeyPair.fromSeed(@splat(0xa7));
     const source_did = try libself.DidKey.fromKeyPair(source).encode(std.testing.allocator);
     defer std.testing.allocator.free(source_did);
     const target_did = try libself.DidKey.fromKeyPair(target).encode(std.testing.allocator);

@@ -7,7 +7,7 @@ pub fn signRecord(allocator: std.mem.Allocator, record: *PeerRecord, key_pair: l
 }
 
 test "signRecord signs canonical peer record payload with libself key" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0xb1} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0xb1));
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
         .{ .host = "203.0.113.11", .port = 4433 },
     };

@@ -69,7 +69,7 @@ pub fn parseLookupResponseForCorrelation(
 }
 
 test "discovery client builds lookup message with node hex id" {
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd1} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd1));
     const node_id = libself.NodeId.fromPublicKey(kp.public_key);
     const encoded = try buildLookup(std.testing.allocator, 1, node_id);
     defer std.testing.allocator.free(encoded);
@@ -80,7 +80,7 @@ test "discovery client builds lookup message with node hex id" {
 }
 
 test "discovery client builds publish and refresh messages with wire record payloads" {
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd4} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd4));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -112,7 +112,7 @@ test "discovery client builds publish and refresh messages with wire record payl
 }
 
 test "discovery client parses lookup response peer records" {
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd5} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd5));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -148,7 +148,7 @@ test "discovery client parses lookup response peer records" {
 }
 
 test "discovery client rejects lookup response when node hex does not match payload record" {
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xd9} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xd9));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{
@@ -181,7 +181,7 @@ test "discovery client rejects lookup response when node hex does not match payl
 }
 
 test "discovery client parses lookup response only for expected correlation id" {
-    const kp = try libself.identity.KeyPair.fromSeed([_]u8{0xda} ** 32);
+    const kp = try libself.identity.KeyPair.fromSeed(@splat(0xda));
     const did = try libself.DidKey.fromKeyPair(kp).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]@import("../peer/endpoint.zig").PublishedEndpoint{

@@ -28,9 +28,9 @@ pub const PeerRecord = struct {
     }
 
     pub fn canonicalPayloadAlloc(self: PeerRecord, allocator: std.mem.Allocator) ![]u8 {
-        var list = std.ArrayList(u8).empty;
-        defer list.deinit(allocator);
-        const writer = list.writer(allocator);
+        var out: std.Io.Writer.Allocating = .init(allocator);
+        defer out.deinit();
+        const writer = &out.writer;
         const sorted_endpoints = try allocator.alloc(PublishedEndpoint, self.endpoints.len);
         defer allocator.free(sorted_endpoints);
         @memcpy(sorted_endpoints, self.endpoints);
@@ -76,24 +76,24 @@ pub const PeerRecord = struct {
         }
         try writer.writeByte(';');
 
-        return list.toOwnedSlice(allocator);
+        return out.toOwnedSlice();
     }
 
     pub fn wirePayloadAlloc(self: PeerRecord, allocator: std.mem.Allocator) ![]u8 {
         const canonical = try self.canonicalPayloadAlloc(allocator);
         defer allocator.free(canonical);
 
-        var list = std.ArrayList(u8).empty;
-        defer list.deinit(allocator);
-        try list.appendSlice(allocator, canonical);
-        const writer = list.writer(allocator);
+        var out: std.Io.Writer.Allocating = .init(allocator);
+        defer out.deinit();
+        const writer = &out.writer;
+        try writer.writeAll(canonical);
         if (self.signature) |sig| {
             const sig_hex = std.fmt.bytesToHex(sig, .lower);
             try writer.print("sig={s};", .{&sig_hex});
         } else {
             try writer.writeAll("sig=;");
         }
-        return list.toOwnedSlice(allocator);
+        return out.toOwnedSlice();
     }
 
     pub fn sign(self: *PeerRecord, allocator: std.mem.Allocator, key_pair: libself.identity.KeyPair) !void {
@@ -270,7 +270,7 @@ fn parseRelayHints(allocator: std.mem.Allocator, text: []const u8) MeshError![]R
 }
 
 test "PeerRecord canonical payload is deterministic for equivalent records" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x21} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x21));
     const node_id = libself.NodeId.fromPublicKey(key_pair.public_key);
 
     const endpoints = [_]PublishedEndpoint{
@@ -299,7 +299,7 @@ test "PeerRecord canonical payload is deterministic for equivalent records" {
 }
 
 test "PeerRecord canonical payload normalizes endpoint ordering" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x2a} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x2a));
     const node_id = libself.NodeId.fromPublicKey(key_pair.public_key);
     const relay_hints = [_]RelayHint{
         .{ .relay_id = "relay-same", .relay_address = "relay.example.net:4433", .priority = 1 },
@@ -337,7 +337,7 @@ test "PeerRecord canonical payload normalizes endpoint ordering" {
 }
 
 test "PeerRecord canonical payload normalizes relay hint ordering" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x2b} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x2b));
     const node_id = libself.NodeId.fromPublicKey(key_pair.public_key);
     const endpoints = [_]PublishedEndpoint{
         .{ .host = "198.51.100.30", .port = 4433, .priority = 1 },
@@ -374,7 +374,7 @@ test "PeerRecord canonical payload normalizes relay hint ordering" {
 }
 
 test "PeerRecord sign and verify uses libself identity keys" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x22} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x22));
     const node_id = libself.NodeId.fromPublicKey(key_pair.public_key);
     const did = try libself.DidKey.fromKeyPair(key_pair).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
@@ -401,8 +401,8 @@ test "PeerRecord sign and verify uses libself identity keys" {
 }
 
 test "PeerRecord verify fails when signer key does not match node id" {
-    const signer = try libself.identity.KeyPair.fromSeed([_]u8{0x23} ** 32);
-    const other = try libself.identity.KeyPair.fromSeed([_]u8{0x24} ** 32);
+    const signer = try libself.identity.KeyPair.fromSeed(@splat(0x23));
+    const other = try libself.identity.KeyPair.fromSeed(@splat(0x24));
 
     const endpoints = [_]PublishedEndpoint{
         .{ .host = "mesh.example", .port = 4433 },
@@ -424,8 +424,8 @@ test "PeerRecord verify fails when signer key does not match node id" {
 }
 
 test "PeerRecord verify fails when did does not match signer public key" {
-    const signer = try libself.identity.KeyPair.fromSeed([_]u8{0x26} ** 32);
-    const other = try libself.identity.KeyPair.fromSeed([_]u8{0x27} ** 32);
+    const signer = try libself.identity.KeyPair.fromSeed(@splat(0x26));
+    const other = try libself.identity.KeyPair.fromSeed(@splat(0x27));
     const wrong_did = try libself.DidKey.fromKeyPair(other).encode(std.testing.allocator);
     defer std.testing.allocator.free(wrong_did);
 
@@ -449,7 +449,7 @@ test "PeerRecord verify fails when did does not match signer public key" {
 }
 
 test "PeerRecord wire payload roundtrip preserves signed record" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x25} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x25));
     const did = try libself.DidKey.fromKeyPair(key_pair).encode(std.testing.allocator);
     defer std.testing.allocator.free(did);
     const endpoints = [_]PublishedEndpoint{
@@ -479,7 +479,7 @@ test "PeerRecord wire payload roundtrip preserves signed record" {
 }
 
 test "PeerRecord validate rejects malformed did:key values" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x28} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x28));
     const endpoints = [_]PublishedEndpoint{
         .{ .host = "198.51.100.120", .port = 4433, .priority = 1 },
     };
@@ -498,8 +498,8 @@ test "PeerRecord validate rejects malformed did:key values" {
 }
 
 test "PeerRecord validate rejects did:key values that map to a different node id" {
-    const signer = try libself.identity.KeyPair.fromSeed([_]u8{0x29} ** 32);
-    const other = try libself.identity.KeyPair.fromSeed([_]u8{0x2c} ** 32);
+    const signer = try libself.identity.KeyPair.fromSeed(@splat(0x29));
+    const other = try libself.identity.KeyPair.fromSeed(@splat(0x2c));
     const other_did = try libself.DidKey.fromKeyPair(other).encode(std.testing.allocator);
     defer std.testing.allocator.free(other_did);
 
@@ -547,7 +547,7 @@ test "PeerRecord wire parser rejects duplicate signature fields" {
 }
 
 test "PeerRecord validate rejects future publish timestamps" {
-    const key_pair = try libself.identity.KeyPair.fromSeed([_]u8{0x2d} ** 32);
+    const key_pair = try libself.identity.KeyPair.fromSeed(@splat(0x2d));
     const endpoints = [_]PublishedEndpoint{
         .{ .host = "198.51.100.130", .port = 4433, .priority = 1 },
     };

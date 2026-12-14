@@ -13,8 +13,8 @@ pub const Policy = struct {
 
 test "relay policy enforces auth and max session limits" {
     const libself = @import("libself");
-    const kp1 = try libself.identity.KeyPair.fromSeed([_]u8{0xf1} ** 32);
-    const kp2 = try libself.identity.KeyPair.fromSeed([_]u8{0xf2} ** 32);
+    const kp1 = try libself.identity.KeyPair.fromSeed(@splat(0xf1));
+    const kp2 = try libself.identity.KeyPair.fromSeed(@splat(0xf2));
     const session = RelaySession{
         .id = 1,
         .source_node_id = libself.NodeId.fromPublicKey(kp1.public_key),
